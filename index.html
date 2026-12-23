@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guest Link Maker</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; background: #fbe2cc; color: #4b1238; margin: 0; padding: 16px; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: .5rem 0; }
+  label { display: block; font-weight: 600; margin: 1rem 0 .3rem; }
+  input, textarea, select { width: 100%; font: inherit; padding: .6rem; border: 1px solid #f7b27c; border-radius: 8px; background: #fff8dc; color: inherit; box-sizing: border-box; }
+  textarea { min-height: 9rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid #f7b27c; }
+  .row b { flex: 1 1 100%; }
+  .row code { flex: 1 1 100%; font-size: .8rem; word-break: break-all; opacity: .8; }
+  button, .wa { font: inherit; font-weight: 700; padding: .5rem 1rem; border: 0; border-radius: 99px; background: #7b1f5e; color: #fff3b9; cursor: pointer; text-decoration: none; }
+  .wa { background: #1f7a4d; }
+  .row select { width: auto; flex: 0 0 auto; padding: .4rem .6rem; }
+  .hint { font-size: .9rem; opacity: .8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Guest Link Maker</h1>
+  <p class="hint">Type one guest or family name per line. You get a personal invitation link for each, with a WhatsApp button.</p>
+  <label for="base">Your invitation website address</label>
+  <input id="base" value="https://adityachaudharycell.github.io/digital_wedding_-card/">
+  <label for="type">Type of invitation (applies to every name, change per guest below)</label>
+  <select id="type"><option value="">Name only</option><option value="family">With Family</option><option value="spouse">With Spouse</option></select>
+  <label for="names">Guest names (one per line)</label>
+  <textarea id="names" placeholder="Jaat Family&#10;Aditya Chaudhary&#10;Mr. &amp; Mrs. Chaudhary"></textarea>
+  <div id="out"></div>
+</main>
+<script>
+  var base = document.getElementById('base'), names = document.getElementById('names'), out = document.getElementById('out'), type = document.getElementById('type');
+  var LABEL = { '': '', family: ' with Family', spouse: ' with Spouse' };
+  var chosen = {}; /* per-name override, kept while you keep typing */
+  function build(n, t) { return base.value.trim().split('?')[0] + '?to=' + encodeURIComponent(n) + (t ? '&with=' + t : ''); }
+  function render() {
+    out.innerHTML = '';
+    names.value.split('\n').map(function (n) { return n.trim(); }).filter(Boolean).forEach(function (n) {
+      var row = document.createElement('div'); row.className = 'row';
+      var t = document.createElement('b'), c = document.createElement('code');
+      var sel = document.createElement('select'); sel.setAttribute('aria-label', 'Invitation type for ' + n);
+      [['', 'Name only'], ['family', 'With Family'], ['spouse', 'With Spouse']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
+      sel.value = n in chosen ? chosen[n] : type.value;
+      var wa = document.createElement('a'); wa.className = 'wa'; wa.target = '_blank'; wa.rel = 'noopener'; wa.textContent = 'Send on WhatsApp';
+      var cp = document.createElement('button'); cp.type = 'button'; cp.textContent = 'Copy link';
+      var link;
+      function update() {
+        link = build(n, sel.value);
+        t.textContent = n + LABEL[sel.value]; c.textContent = link;
+        wa.href = 'https://wa.me/?text=' + encodeURIComponent('Dear ' + n + LABEL[sel.value] + ', you are warmly invited to our wedding. Please open your invitation: ' + link);
+        cp.textContent = 'Copy link';
+      }
+      sel.onchange = function () { chosen[n] = sel.value; update(); };
+      cp.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { cp.textContent = 'Copied'; }, function () { window.prompt('Copy this link', link); }); };
+      update();
+      row.append(t, c, sel, wa, cp); out.appendChild(row);
+    });
+  }
+  type.addEventListener('change', function () { chosen = {}; render(); });
+  base.addEventListener('input', render); names.addEventListener('input', render);
+</script>
+</body>
+</html>
