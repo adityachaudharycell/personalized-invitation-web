@@ -51,7 +51,7 @@
       function update() {
         link = build(n, sel.value);
         t.textContent = n + LABEL[sel.value]; c.textContent = link;
-        wa.href = 'https://wa.me/?text=' + encodeURIComponent('Dear ' + n + LABEL[sel.value] + ', you are warmly invited to our wedding. Please open your invitation: ' + link);
+        wa.href = 'https://wa.me/?text=' + encodeURIComponent('Dear ' + n + LABEL[sel.value] + ', You are warmly invited to celebrate the wedding. Please open your invitation: ' + link);
         cp.textContent = 'Copy link';
       }
       sel.onchange = function () { chosen[n] = sel.value; update(); };
